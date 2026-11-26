@@ -1,0 +1,10 @@
+name,description,capacity,base_fare_multiplier
+AC First Class,Air-conditioned First Class,24,3.00
+AC 2 Tier,Air-conditioned 2-Tier Sleeper,48,2.00
+AC 3 Tier,Air-conditioned 3-Tier Sleeper,72,1.50
+Sleeper Class,Non-AC Sleeper Class,72,1.00
+General Unreserved,"Non-AC, unreserved seating for general public",90,0.50
+Executive Chair Car,Premium AC Chair Car,56,3.50
+AC Chair Car,Air-conditioned Chair Car,78,1.80
+First Class,Non-AC First Class,24,2.50
+Second Seating,"Non-AC, reserved seating only",108,0.70

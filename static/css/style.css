@@ -1,0 +1,21 @@
+/* static/css/style.css */
+body {
+    padding-top: 56px; /* Adjust for fixed navbar height */
+    background-color: #f8f9fa;
+}
+
+.messages-container {
+    padding: 10px 20px;
+    margin-top: 10px;
+}
+
+.container {
+    background-color: #ffffff;
+    padding: 30px;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+
+/* More styles will be added as you build out the frontend */

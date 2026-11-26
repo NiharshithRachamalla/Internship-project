@@ -1,0 +1,234 @@
+{# D:\indian_railway_project\trains\templates\trains\pnr_status.html #}
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}PNR Status Inquiry{% endblock title %}
+
+{% block extra_head_css %}
+<style>
+    body {
+        background: linear-gradient(135deg, #f0f8ff, #e6f3ff); /* Light blue background */
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        color: #333;
+    }
+    .navbar {
+        background-color: #007bff !important;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        border-bottom-left-radius: 15px;
+        border-bottom-right-radius: 15px;
+        padding: 1rem 0;
+    }
+    .navbar-brand, .nav-link {
+        color: #f8f9fa !important;
+    }
+    .nav-link.active, .nav-link:hover {
+        background-color: rgba(255,255,255,0.2);
+        border-radius: 8px;
+    }
+
+    .container.pnr-container {
+        background-color: #ffffff;
+        border-radius: 20px;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        padding: 40px 50px;
+        margin-top: 30px;
+        flex-grow: 1;
+        max-width: 800px; /* Adjusted width for PNR page */
+    }
+
+    h2 {
+        color: #0056b3;
+        margin-bottom: 30px;
+        font-weight: 700;
+        text-align: center;
+        position: relative;
+        padding-bottom: 10px;
+    }
+    h2::after {
+        content: '';
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        bottom: 0;
+        width: 80px;
+        height: 3px;
+        background-color: #007bff;
+        border-radius: 2px;
+    }
+
+    .pnr-search-card {
+        background: linear-gradient(145deg, #e3f2fd, #bbdefb);
+        border: 1px solid #90caf9;
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 30px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+    .pnr-search-card .form-control {
+        border-radius: 8px;
+        padding: 12px 18px;
+        font-size: 1.1em;
+    }
+    .pnr-search-card .btn-primary {
+        background: linear-gradient(45deg, #007bff, #0056b3);
+        border: none;
+        padding: 12px 30px;
+        border-radius: 8px;
+        font-size: 1.1em;
+        font-weight: bold;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+    .pnr-search-card .btn-primary:hover {
+        background: linear-gradient(45deg, #0056b3, #004085);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+    }
+
+    .ticket-details-section {
+        margin-top: 30px;
+    }
+    .booking-summary-card { /* Similar styling to confirm_booking summary */
+        background: linear-gradient(145deg, #f0f8ff, #e0f2f7);
+        border: 1px solid #cce7f0;
+        border-radius: 15px;
+        padding: 30px;
+        margin-bottom: 30px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        text-align: left;
+    }
+    .booking-summary-card h3 {
+        color: #0056b3;
+        font-weight: 600;
+        margin-bottom: 20px;
+        border-bottom: 2px solid #e0e7ed;
+        padding-bottom: 10px;
+        text-align: center;
+    }
+    .booking-summary-card p {
+        margin-bottom: 12px;
+        font-size: 1.1rem;
+        color: #333;
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+    }
+    .booking-summary-card strong {
+        color: #1d3557;
+        min-width: 150px;
+        flex-shrink: 0;
+        margin-right: 15px;
+    }
+    .booking-summary-card span.badge {
+        font-size: 1.3rem;
+        padding: 0.8em 1.2em;
+        border-radius: 20px;
+        background-color: #007bff !important;
+        font-weight: bold;
+        letter-spacing: 1px;
+    }
+    .booking-summary-card hr {
+        border-top: 2px dashed #a8dadc;
+        margin: 25px 0;
+    }
+
+    .ticket-card { /* Individual ticket card */
+        background-color: #ffffff;
+        border: 1px solid #cce5ff;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 15px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    }
+    .ticket-card h5 {
+        color: #007bff;
+        margin-bottom: 15px;
+        padding-bottom: 5px;
+        border-bottom: 1px dashed #cce5ff;
+    }
+    .ticket-card p {
+        font-size: 1em;
+        margin-bottom: 8px;
+    }
+
+    .status-confirmed {
+        color: #28a745; /* Green */
+        font-weight: bold;
+    }
+    .status-cancelled {
+        color: #dc3545; /* Red */
+        font-weight: bold;
+    }
+    .alert {
+        border-radius: 10px;
+        padding: 15px 20px;
+        font-size: 1.1em;
+    }
+
+</style>
+{% endblock extra_head_css %}
+
+{% block content %}
+<div class="container pnr-container">
+    <h2 class="mb-4">PNR Status Inquiry</h2>
+
+    {% if messages %}
+        <div class="mb-3">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}" role="alert">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="pnr-search-card">
+        <form method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label for="pnr_input" class="form-label">Enter 10-digit PNR:</label>
+                <input type="text" class="form-control" id="pnr_input" name="pnr_number" maxlength="10" required value="{{ pnr|default:'' }}"> 
+            </div>
+            <button type="submit" class="btn btn-primary">Check Status</button>
+        </form>
+    </div>
+
+    {% if booking_transaction %} {# Check if a booking transaction was found #}
+        <div class="ticket-details-section">
+            <h3 class="mb-4 text-center">Booking Details for PNR: <span class="text-primary">{{ booking_transaction.pnr }}</span></h3>
+            <div class="booking-summary-card">
+                <p><strong>Booked By:</strong> {{ booking_transaction.user.username }}</p>
+                <p><strong>Booking Date:</strong> {{ booking_transaction.booking_date|date:"F d, Y, h:i A" }}</p>
+                <p><strong>Total Fare:</strong> ₹{{ booking_transaction.total_fare|floatformat:2 }}</p>
+                <p><strong>Booking Status:</strong> {% if booking_transaction.is_cancelled %}<span class="status-cancelled">Cancelled</span>{% else %}<span class="status-confirmed">Confirmed</span>{% endif %}</p>
+                {% if booking_transaction.is_cancelled %}
+                    <p><strong>Cancelled On:</strong> {{ booking_transaction.cancellation_date|date:"F d, Y, h:i A" }}</p>
+                {% endif %}
+                <hr>
+                <h3 class="mb-3 text-center">Individual Tickets ({{ ticket_details.count }})</h3>
+                {% for ticket in ticket_details %} {# Loop through all individual tickets #}
+                    <div class="ticket-card">
+                        <h5>Passenger {{ forloop.counter }}: {{ ticket.passenger_name }}</h5>
+                        <p><strong>Train:</strong> {{ ticket.train.name }} ({{ ticket.train.number }})</p>
+                        <p><strong>Route:</strong> {{ ticket.source_station.name }} ({{ ticket.source_station.code }}) to {{ ticket.destination_station.name }} ({{ ticket.destination_station.code }})</p>
+                        <p><strong>Journey Date:</strong> {{ ticket.journey_date|date:"F d, Y" }}</p>
+                        <p><strong>Coach Type:</strong> {{ ticket.coach_type.name }} ({{ ticket.coach_type.code }})</p>
+                        <p><strong>Coach Number:</strong> {{ ticket.coach.coach_number }}</p>
+                        <p><strong>Seat Number:</strong> {{ ticket.seat.seat_number }}</p>
+                        <p><strong>Fare:</strong> ₹{{ ticket.fare|floatformat:2 }}</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% elif pnr and not booking_transaction %} {# If PNR was entered but no booking transaction matched #}
+        <div class="alert alert-warning mt-4" role="alert">
+            No booking found for PNR: {{ pnr }}. Please double-check the PNR number.
+        </div>
+    {% endif %}
+</div>
+{% endblock content %}
+
+{# No extra JS required for this page unless dynamic updates are needed #}
+{% block extra_js %}{% endblock extra_js %}

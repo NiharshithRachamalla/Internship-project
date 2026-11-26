@@ -1,0 +1,217 @@
+{# D:\indian_railway_project\accounts\templates\accounts\my_bookings.html #}
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}My Bookings{% endblock title %}
+
+{% block extra_head_css %}
+<style>
+    body {
+        background: linear-gradient(135deg, #f0f8ff, #e6f3ff); /* Light blue background */
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        color: #333;
+    }
+    .navbar {
+        background-color: #007bff !important;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        border-bottom-left-radius: 15px;
+        border-bottom-right-radius: 15px;
+        padding: 1rem 0;
+    }
+    .navbar-brand, .nav-link {
+        color: #f8f9fa !important;
+    }
+    .nav-link.active, .nav-link:hover {
+        background-color: rgba(255,255,255,0.2);
+        border-radius: 8px;
+    }
+
+    .container.my-bookings-container {
+        background-color: #ffffff;
+        border-radius: 20px;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        padding: 40px 50px;
+        margin-top: 30px;
+        flex-grow: 1;
+        max-width: 900px;
+    }
+
+    h2 {
+        color: #0056b3;
+        margin-bottom: 30px;
+        font-weight: 700;
+        text-align: center;
+        position: relative;
+        padding-bottom: 10px;
+    }
+    h2::after {
+        content: '';
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        bottom: 0;
+        width: 80px;
+        height: 3px;
+        background-color: #007bff;
+        border-radius: 2px;
+    }
+
+    .booking-card {
+        background: linear-gradient(145deg, #e3f2fd, #bbdefb);
+        border: 1px solid #90caf9;
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 25px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+    .booking-card h3 {
+        color: #0056b3;
+        font-weight: 600;
+        margin-bottom: 15px;
+        border-bottom: 1px solid #c0d9ed;
+        padding-bottom: 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .booking-card h3 .pnr-badge {
+        font-size: 0.8em;
+        padding: 0.5em 0.8em;
+        border-radius: 15px;
+        background-color: #007bff;
+        color: #fff;
+    }
+    .booking-card p {
+        margin-bottom: 8px;
+        color: #444;
+    }
+    .booking-card strong {
+        color: #1d3557;
+    }
+    .booking-card .ticket-summary {
+        background-color: #f8faff;
+        border: 1px solid #d0e0ff;
+        border-radius: 10px;
+        padding: 15px;
+        margin-top: 15px;
+    }
+    .booking-card .ticket-summary h4 {
+        color: #007bff;
+        font-size: 1.1em;
+        margin-bottom: 10px;
+    }
+    .booking-card .ticket-summary ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    .booking-card .ticket-summary li {
+        margin-bottom: 5px;
+        color: #555;
+    }
+    .booking-card .ticket-summary li strong {
+        color: #1d3557;
+    }
+
+    .btn-cancel {
+        background-color: #dc3545; /* Red for cancel */
+        border-color: #dc3545;
+        color: #fff;
+        padding: 8px 15px;
+        border-radius: 8px;
+        font-size: 0.9em;
+        transition: all 0.3s ease;
+    }
+    .btn-cancel:hover {
+        background-color: #c82333;
+        border-color: #bd2130;
+    }
+    .btn-view-details {
+        background-color: #20c997; /* Teal for details */
+        border-color: #20c997;
+        color: #fff;
+        padding: 8px 15px;
+        border-radius: 8px;
+        font-size: 0.9em;
+        transition: all 0.3s ease;
+        margin-left: 10px; /* Space from cancel button */
+    }
+    .btn-view-details:hover {
+        background-color: #17a2b8;
+        border-color: #17a2b8;
+    }
+    .status-confirmed {
+        color: #28a745;
+        font-weight: bold;
+    }
+    .status-cancelled {
+        color: #dc3545;
+        font-weight: bold;
+    }
+
+</style>
+{% endblock extra_head_css %}
+
+{% block content %}
+<div class="container my-bookings-container">
+    <h2 class="mb-4">My Bookings</h2>
+
+    {% if messages %}
+        <div class="mb-3">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}" role="alert">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% if booking_transactions %}
+        {% for booking_transaction in booking_transactions %}
+        <div class="booking-card">
+            <h3>
+                Booking PNR: <span class="pnr-badge">{{ booking_transaction.pnr }}</span>
+                <div>
+                    <span class="ms-3">Status: {% if booking_transaction.is_cancelled %}<span class="status-cancelled">Cancelled</span>{% else %}<span class="status-confirmed">Confirmed</span>{% endif %}</span>
+                </div>
+            </h3>
+            <p><strong>Booked On:</strong> {{ booking_transaction.booking_date|date:"F d, Y, h:i A" }}</p>
+            <p><strong>Total Fare:</strong> ₹{{ booking_transaction.total_fare|floatformat:2 }}</p>
+            <p><strong>Passengers:</strong> {{ booking_transaction.tickets.count }}</p>
+
+            <div class="ticket-summary">
+                <h4>Tickets in this Booking:</h4>
+                <ul>
+                    {% for ticket in booking_transaction.tickets.all %}
+                        <li><strong>{{ forloop.counter }}.</strong> {{ ticket.passenger_name }} ({{ ticket.passenger_age }} {{ ticket.passenger_gender }}) - Seat: {{ ticket.seat.seat_number }} ({{ ticket.coach_type.code }}) - Train: {{ ticket.train.number }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <div class="mt-3 text-end">
+                <a href="{% url 'trains:confirm_booking' booking_transaction_id=booking_transaction.id %}" class="btn btn-view-details">
+                    View Details
+                </a>
+                {% if not booking_transaction.is_cancelled %}
+                    <form action="{% url 'trains:cancel_ticket' booking_transaction_id=booking_transaction.id %}" method="post" class="d-inline-block ms-2">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-cancel" onclick="return confirm('Are you sure you want to cancel this entire booking (PNR: {{ booking_transaction.pnr }})? This action cannot be undone.');">
+                            Cancel Booking
+                        </button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="alert alert-info" role="alert">
+            You don't have any bookings yet. Start by searching for a train!
+            <a href="{% url 'trains:train_search' %}" class="alert-link">Search Trains</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock content %}
+
+{% block extra_js %}{% endblock extra_js %}

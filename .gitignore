@@ -1,0 +1,26 @@
+# Byte-code files
+*.pyc
+__pycache__/
+
+# Django stuff:
+*.log
+*.pot
+*.mo
+*.sqlite3
+db.sqlite3
+media/
+staticfiles/
+.env
+.DS_Store
+.vscode/
+
+# Virtual environment
+venv/
+env/
+
+# Other common OS files
+.vscode
+.idea
+
+data.json
+data.sql 

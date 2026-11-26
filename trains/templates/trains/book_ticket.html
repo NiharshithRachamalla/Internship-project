@@ -1,0 +1,387 @@
+{# D:\indian_railway_project\trains\templates\trains\book_ticket.html #}
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Book Ticket{% endblock title %}
+
+{% block extra_head_css %}
+<style>
+    body {
+        background: linear-gradient(135deg, #f0f8ff, #e6f3ff); /* Light blue background */
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        color: #333;
+    }
+    .navbar {
+        background-color: #007bff !important;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        border-bottom-left-radius: 15px;
+        border-bottom-right-radius: 15px;
+        padding: 1rem 0;
+    }
+    .navbar-brand, .nav-link {
+        color: #f8f9fa !important;
+    }
+    .nav-link.active, .nav-link:hover {
+        background-color: rgba(255,255,255,0.2);
+        border-radius: 8px;
+    }
+
+    .container.booking-container {
+        background-color: #ffffff;
+        border-radius: 20px;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        padding: 40px 50px;
+        margin-top: 30px;
+        flex-grow: 1;
+        max-width: 900px; /* Slightly narrower than search for focused content */
+    }
+
+    h2 {
+        color: #0056b3;
+        margin-bottom: 30px;
+        font-weight: 700;
+        text-align: center;
+        position: relative;
+        padding-bottom: 10px;
+    }
+    h2::after {
+        content: '';
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        bottom: 0;
+        width: 80px;
+        height: 3px;
+        background-color: #007bff;
+        border-radius: 2px;
+    }
+
+    .train-info-card {
+        background: linear-gradient(145deg, #e3f2fd, #bbdefb);
+        border: 1px solid #90caf9;
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 30px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+    .train-info-card h4 {
+        color: #0056b3;
+        font-weight: 600;
+        margin-bottom: 15px;
+    }
+    .train-info-card p {
+        margin-bottom: 8px;
+        color: #444;
+    }
+    .train-info-card strong {
+        color: #1d3557;
+    }
+
+    .passenger-form-section {
+        background-color: #f8faff; /* Very light blue */
+        border: 1px solid #d0e0ff;
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 30px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+    .passenger-form-section h3 {
+        color: #0056b3;
+        margin-bottom: 25px;
+        font-weight: 600;
+        text-align: center;
+    }
+    .passenger-form-card {
+        border: 1px solid #e0e7ed;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 20px;
+        background-color: #fff;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+    .passenger-form-card .form-label {
+        font-weight: bold;
+        color: #1d3557;
+    }
+    .passenger-form-card .form-control,
+    .passenger-form-card .form-select { /* Keep this for other form controls if needed */
+        border-radius: 8px;
+        padding: 10px 15px;
+    }
+    .passenger-form-card .form-check-inline {
+        margin-right: 15px; /* Spacing for radio buttons */
+    }
+    .passenger-form-card .form-check-label {
+        color: #555;
+    }
+
+    .btn-book {
+        background: linear-gradient(45deg, #28a745, #218838); /* Green gradient */
+        border: none;
+        color: #fff;
+        padding: 15px 35px;
+        border-radius: 10px;
+        font-size: 1.3em;
+        font-weight: bold;
+        transition: all 0.3s ease;
+        box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+        width: 100%; /* Make button full width */
+    }
+    .btn-book:hover {
+        background: linear-gradient(45deg, #218838, #1e7e34);
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    }
+
+    /* Error messages specific to formset/form */
+    .errorlist {
+        list-style: none;
+        padding: 0;
+        color: #dc3545; /* Red for errors */
+        font-size: 0.875em;
+        margin-top: 5px;
+    }
+    .errorlist li {
+        margin-bottom: 3px;
+    }
+    .errorlist.nonfield {
+        font-weight: bold;
+        margin-bottom: 15px;
+    }
+
+</style>
+{% endblock extra_head_css %} 
+
+{% block content %}
+<div class="container booking-container">
+    <h2 class="mb-4">Book Your Ticket</h2>
+
+    {% if error_message %}
+        <div class="alert alert-danger" role="alert">
+            {{ error_message }}
+        </div>
+    {% endif %}
+
+    <div class="train-info-card mb-4">
+        <h4>{{ train.name }} ({{ train.number }})</h4>
+        <p><strong>Route:</strong> {{ source_station.name }} ({{ source_station.code }}) to {{ destination_station.name }} ({{ destination_station.code }})</p>
+        <p><strong>Journey Date:</strong> {{ journey_date|date:"F j, Y" }}</p>
+        <p><strong>Available Coaches:</strong></p>
+        <ul>
+            {# coaches here will be the aggregated list #}
+            {% for coach_data in coaches %}
+                <li>{{ coach_data.name }} ({{ coach_data.code }}) - Available: {{ coach_data.available_seats }} - Fare: ₹{{ coach_data.fare }}</li>
+            {% empty %}
+                <li>No coach information available.</li>
+            {% endfor %}
+        </ul>
+        <p><strong>Estimated Distance:</strong> {{ train_distance|floatformat:"0" }} km</p>
+    </div>
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+
+        <div class="passenger-form-section mb-4">
+            <h3 class="mb-3">Booking Details</h3>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    {{ booking_form.total_passengers.label_tag }}
+                    {{ booking_form.total_passengers }}
+                    {% if booking_form.total_passengers.errors %}
+                        <ul class="errorlist">
+                            {% for error in booking_form.total_passengers.errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+                <div class="col-md-6 mb-3">
+                    {{ booking_form.coach_type.label_tag }}
+                    
+                    {# MANUAL DROPDOWN RENDERING START #}
+                    <select name="{{ booking_form.coach_type.html_name }}" 
+                            id="{{ booking_form.coach_type.id_for_label }}"
+                            class="form-select" {# Re-add form-select class here to get Bootstrap styling #}
+                            aria-label="{{ booking_form.coach_type.label }}">
+                        <option value="">Select a coach type</option> {# Default option #}
+                        {% for value, text in booking_form.coach_type.field.choices %}
+                            <option value="{{ value }}" {% if booking_form.coach_type.value == value %}selected{% endif %}>{{ text }}</option>
+                        {% endfor %}
+                    </select>
+                    {# MANUAL DROPDOWN RENDERING END #}
+
+                    {% if booking_form.coach_type.errors %}
+                        <ul class="errorlist">
+                            {% for error in booking_form.coach_type.errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+            </div>
+            {% if booking_form.non_field_errors %}
+                <ul class="errorlist nonfield">
+                    {% for error in booking_form.non_field_errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </div>
+
+        <div class="passenger-form-section mb-4">
+            <h3 class="mb-3">Passenger Details</h3>
+            {{ passenger_formset.management_form }}
+            <div id="passenger-forms-container">
+                {# Loop through passenger_formset which contains PassengerForm instances #}
+                {% for form in passenger_formset %}
+                    <div class="passenger-form-card" id="passenger-form-{{ forloop.counter0 }}">
+                        <h5>Passenger {{ forloop.counter }}</h5>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                {{ form.name.label_tag }}
+                                {{ form.name }}
+                                {% if form.name.errors %}
+                                    <ul class="errorlist">
+                                        {% for error in form.name.errors %}
+                                            <li>{{ error }}</li>
+                                        {% endfor %}
+                                    </ul>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                {{ form.age.label_tag }}
+                                {{ form.age }}
+                                {% if form.age.errors %}
+                                    <ul class="errorlist">
+                                        {% for error in form.age.errors %}
+                                            <li>{{ error }}</li>
+                                        {% endfor %}
+                                    </ul>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                {{ form.gender.label_tag }}
+                                {% for radio in form.gender %}
+                                    <div class="form-check form-check-inline">
+                                        {{ radio.tag }}
+                                        <label class="form-check-label" for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label>
+                                    </div>
+                                {% endfor %}
+                                {% if form.gender.errors %}
+                                    <ul class="errorlist">
+                                        {% for error in form.gender.errors %}
+                                            <li>{{ error }}</li>
+                                        {% endfor %}
+                                    </ul>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% if form.non_field_errors %}
+                            <ul class="errorlist nonfield">
+                                {% for error in form.non_field_errors %}
+                                    <li>{{ error }}</li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <div class="d-grid gap-2">
+            <button type="submit" class="btn btn-primary btn-book">Book Now</button>
+        </div>
+    </form>
+</div>
+{% endblock content %} 
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const totalPassengersInput = document.getElementById('id_total_passengers');
+        const passengerFormsContainer = document.getElementById('passenger-forms-container');
+        const managementFormTotalForms = document.getElementById('id_passengers-TOTAL_FORMS');
+        const emptyFormTemplate = `
+            <div class="passenger-form-card" id="passenger-form-__prefix__">
+                <h5>Passenger __num__</h5>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="id_passengers-__prefix__-name" class="form-label">Passenger Name</label>
+                        <input type="text" name="passengers-__prefix__-name" class="form-control" placeholder="Full Name" required id="id_passengers-__prefix__-name">
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label for="id_passengers-__prefix__-age" class="form-label">Age</label>
+                        <input type="number" name="passengers-__prefix__-age" class="form-control" placeholder="Age" min="0" max="120" required id="id_passengers-__prefix__-age">
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Gender</label>
+                        <div class="form-check form-check-inline">
+                            <input type="radio" name="passengers-__prefix__-gender" value="M" class="form-check-input" required id="id_passengers-__prefix__-gender_0">
+                            <label class="form-check-label" for="id_passengers-__prefix__-gender_0">Male</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input type="radio" name="passengers-__prefix__-gender" value="F" class="form-check-input" required id="id_passengers-__prefix__-gender_1">
+                            <label class="form-check-label" for="id_passengers-__prefix__-gender_1">Female</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input type="radio" name="passengers-__prefix__-gender" value="O" class="form-check-input" required id="id_passengers-__prefix__-gender_2">
+                            <label class="form-check-label" for="id_passengers-__prefix__-gender_2">Other</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        let currentForms = passengerFormsContainer.children.length;
+        if (managementFormTotalForms) {
+            currentForms = parseInt(managementFormTotalForms.value);
+        } else {
+            console.warn("Management form TOTAL_FORMS element not found. Dynamic form addition might not work as expected.");
+        }
+        
+
+        function updatePassengerForms() {
+            const desiredForms = parseInt(totalPassengersInput.value) || 0;
+
+            // Update TOTAL_FORMS in management form
+            if (managementFormTotalForms) {
+                managementFormTotalForms.value = desiredForms;
+            }
+
+            // Remove extra forms
+            while (currentForms > desiredForms) {
+                const lastForm = passengerFormsContainer.lastElementChild;
+                if (lastForm) {
+                    passengerFormsContainer.removeChild(lastForm);
+                    currentForms--;
+                } else {
+                    break;
+                }
+            }
+
+            // Add missing forms
+            while (currentForms < desiredForms) {
+                const newForm = emptyFormTemplate
+                    .replace(/__prefix__/g, currentForms)
+                    .replace(/__num__/g, currentForms + 1);
+                const tempDiv = document.createElement('div');
+                tempDiv.innerHTML = newForm.trim();
+                passengerFormsContainer.appendChild(tempDiv.firstChild);
+                currentForms++;
+            }
+        }
+
+        if (totalPassengersInput) {
+            totalPassengersInput.addEventListener('change', updatePassengerForms);
+            totalPassengersInput.addEventListener('keyup', updatePassengerForms); 
+            
+            // Initial render adjustment based on initial value
+            updatePassengerForms();
+        } else {
+            console.error("total_passengers input not found.");
+        }
+    });
+</script>
+{% endblock extra_js %}

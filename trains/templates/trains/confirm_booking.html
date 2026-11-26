@@ -1,0 +1,305 @@
+{# D:\indian_railway_project\trains\templates\trains\confirm_booking.html #}
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Booking Confirmed!{% endblock title %}
+
+{% block extra_head_css %}
+<style>
+    /* Specific styling for the confirm_booking page */
+    body {
+        background: linear-gradient(135deg, #e0f7fa, #b3e5fc); /* Light blue gradient background */
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .navbar {
+        background-color: #007bff !important; /* Primary blue for navbar */
+        box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        border-bottom-left-radius: 15px;
+        border-bottom-right-radius: 15px;
+        padding: 1rem 0;
+    }
+    .navbar-brand, .nav-link {
+        color: #f8f9fa !important; /* White text for navbar */
+    }
+    .nav-link.active, .nav-link:hover {
+        background-color: rgba(255,255,255,0.2);
+        border-radius: 8px;
+    }
+
+    .container.main-content { /* Added a class for the main content container */
+        background-color: #ffffff;
+        border-radius: 15px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        padding: 40px;
+        margin-top: 30px;
+        flex-grow: 1;
+        text-align: center; /* Center align content within the container */
+        max-width: 800px; /* Wider for multiple tickets */
+    }
+
+    h2 {
+        color: #0056b3; /* Darker blue for headings */
+        margin-bottom: 30px;
+        font-weight: 700;
+        position: relative;
+        padding-bottom: 10px;
+    }
+    h2::after {
+        content: '';
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        bottom: 0;
+        width: 80px;
+        height: 3px;
+        background-color: #007bff;
+        border-radius: 2px;
+    }
+
+    .alert-success {
+        background-color: #d4edda; /* Light green */
+        border-color: #c3e6cb;
+        color: #155724;
+        border-radius: 10px;
+        padding: 25px;
+        margin-bottom: 30px;
+        box-shadow: 0 4px 10px rgba(40,167,69,0.1);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+    .alert-heading {
+        color: #28a745; /* Darker green */
+        font-weight: bold;
+        margin-bottom: 15px;
+    }
+    .alert p {
+        margin-bottom: 0;
+    }
+    .alert hr {
+        border-top: 1px solid rgba(0,0,0,.1);
+        width: 80%;
+        margin: 15px 0;
+    }
+
+    .booking-summary-card {
+        background: linear-gradient(145deg, #f0f8ff, #e0f2f7); /* Very light blue gradient */
+        border: 1px solid #cce7f0;
+        border-radius: 15px;
+        padding: 30px;
+        margin: 0 auto 30px auto; /* Center card and add bottom margin */
+        box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        text-align: left; /* Align text inside card to left */
+    }
+    .booking-summary-card h3 {
+        color: #0056b3;
+        font-weight: 600;
+        margin-bottom: 20px;
+        border-bottom: 2px solid #e0e7ed;
+        padding-bottom: 10px;
+        text-align: center;
+    }
+    .booking-summary-card p {
+        margin-bottom: 12px;
+        font-size: 1.1rem;
+        color: #333;
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+    }
+    .booking-summary-card strong {
+        color: #1d3557; /* Dark blue for labels */
+        min-width: 150px; /* Ensure labels align */
+        flex-shrink: 0;
+        margin-right: 15px;
+    }
+    .booking-summary-card span.badge {
+        font-size: 1.3rem; /* Larger PNR badge */
+        padding: 0.8em 1.2em;
+        border-radius: 20px;
+        background-color: #007bff !important; /* Primary blue */
+        font-weight: bold;
+        letter-spacing: 1px;
+    }
+    .booking-summary-card hr {
+        border-top: 2px dashed #a8dadc; /* Dashed line for a ticket feel */
+        margin: 25px 0;
+    }
+
+    .ticket-card { /* Individual ticket card within the summary */
+        background-color: #ffffff; /* White background for individual ticket */
+        border: 1px solid #cce5ff;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 15px; /* Spacing between individual tickets */
+        box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    }
+    .ticket-card h5 {
+        color: #007bff;
+        margin-bottom: 15px;
+        padding-bottom: 5px;
+        border-bottom: 1px dashed #cce5ff;
+    }
+    .ticket-card p {
+        font-size: 1em;
+        margin-bottom: 8px;
+    }
+
+
+    .btn-group-custom {
+        display: flex;
+        justify-content: center;
+        gap: 15px; /* Space between buttons */
+        margin-top: 30px;
+    }
+
+    .btn-info {
+        background-color: #457b9d; /* A more distinct blue */
+        border-color: #457b9d;
+        color: #fff;
+        border-radius: 10px;
+        padding: 12px 25px;
+        font-size: 1.1em;
+        font-weight: bold;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 10px rgba(69,123,157,0.3);
+    }
+    .btn-info:hover {
+        background-color: #1d3557; /* Even darker blue */
+        border-color: #1d3557;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(69,123,157,0.4);
+    }
+    .btn-secondary {
+        background-color: #a2aab8; /* Consistent muted grey */
+        border-color: #a2aab8;
+        color: #fff;
+        border-radius: 10px;
+        padding: 12px 25px;
+        font-size: 1.1em;
+        font-weight: bold;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 10px rgba(162,170,184,0.3);
+    }
+    .btn-secondary:hover {
+        background-color: #6c757d;
+        border-color: #6c757d;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(162,170,184,0.4);
+    }
+
+    .btn-print {
+        background: linear-gradient(45deg, #28a745, #218838); /* Green gradient for print */
+        border: none;
+        color: #fff;
+        border-radius: 10px;
+        padding: 12px 25px;
+        font-size: 1.1em;
+        font-weight: bold;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 10px rgba(40,167,69,0.3);
+    }
+    .btn-print:hover {
+        background: linear-gradient(45deg, #218838, #1e7e34); /* Darker green gradient */
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(40,167,69,0.4);
+    }
+
+    /* Print specific styles */
+    @media print {
+        body {
+            background: none;
+        }
+        .navbar, .btn-group-custom, .alert {
+            display: none !important; /* Hide elements not relevant for printing */
+        }
+        .container.main-content {
+            box-shadow: none;
+            padding: 0;
+            margin: 0;
+            border-radius: 0;
+            background-color: transparent;
+        }
+        .booking-summary-card {
+            box-shadow: none;
+            border: 1px solid #ccc; /* Simple border for printout */
+            padding: 20px;
+            margin: 0;
+            background: none;
+            border-radius: 0;
+        }
+        .booking-summary-card p, .ticket-card p {
+            font-size: 1em;
+            margin-bottom: 5px;
+        }
+        .booking-summary-card span.badge {
+            font-size: 1em;
+            padding: 0.3em 0.5em;
+            border-radius: 5px;
+            background-color: #eee !important;
+            color: #333 !important;
+            -webkit-print-color-adjust: exact; /* Ensure background colors are printed */
+            print-color-adjust: exact;
+            border: 1px solid #ccc;
+        }
+        h2::after {
+            display: none;
+        }
+    }
+</style>
+{% endblock extra_head_css %}
+
+{% block content %}
+<div class="container main-content">
+    <div class="alert alert-success" role="alert">
+        <h4 class="alert-heading">Congratulations! Your booking has been confirmed successfully.</h4>
+        <p>Your booking details are below. Since this is a mock project, no actual payment was processed.</p>
+        <hr>
+        <p class="mb-0">Please keep your PNR safe for future reference.</p>
+    </div>
+
+    <h2>Booking Details</h2>
+    <div class="booking-summary-card">
+        <h3>Booking PNR: <span class="badge bg-primary">{{ booking_transaction.pnr }}</span></h3>
+        <p><strong>Booked By:</strong> {{ booking_transaction.user.username }}</p>
+        <p><strong>Booking Date:</strong> {{ booking_transaction.booking_date|date:"F d, Y, h:i A" }}</p>
+        <p><strong>Total Fare:</strong> ₹{{ booking_transaction.total_fare|floatformat:2 }}</p>
+        <p><strong>Total Passengers:</strong> {{ tickets.count }}</p>
+
+        <hr>
+
+        <h3 class="mb-3">Individual Tickets</h3>
+        {% for ticket in tickets %}
+            <div class="ticket-card">
+                <h5>Passenger {{ forloop.counter }}: {{ ticket.passenger_name }}</h5>
+                <p><strong>Train:</strong> {{ ticket.train.name }} ({{ ticket.train.number }})</p>
+                <p><strong>Route:</strong> {{ ticket.source_station.name }} ({{ ticket.source_station.code }}) to {{ ticket.destination_station.name }} ({{ ticket.destination_station.code }})</p>
+                <p><strong>Journey Date:</strong> {{ ticket.journey_date|date:"F d, Y" }}</p>
+                <p><strong>Coach Type:</strong> {{ ticket.coach_type.name }} ({{ ticket.coach_type.code }})</p>
+                <p><strong>Coach Number:</strong> {{ ticket.coach.coach_number }}</p>
+                <p><strong>Seat Number:</strong> {{ ticket.seat.seat_number }}</p>
+                <p><strong>Fare:</strong> ₹{{ ticket.fare|floatformat:2 }}</p>
+                <p><strong>Status:</strong> {% if booking_transaction.is_cancelled %}<span class="text-danger">Cancelled</span>{% else %}<span class="text-success">Confirmed</span>{% endif %}</p>
+            </div>
+        {% endfor %}
+    </div>
+
+    <div class="btn-group-custom">
+        <a href="{% url 'trains:home' %}" class="btn btn-info">
+            <i class="fas fa-home me-2"></i> Go to Home
+        </a>
+        <a href="{% url 'accounts:my_bookings' %}" class="btn btn-secondary">
+            <i class="fas fa-ticket-alt me-2"></i> View My Bookings
+        </a>
+        <button onclick="window.print()" class="btn btn-print">
+            <i class="fas fa-print me-2"></i> Print Ticket
+        </button>
+    </div>
+</div>
+{% endblock content %}
+
+{% block extra_js %}{% endblock extra_js %}

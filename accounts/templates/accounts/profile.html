@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2>Welcome, {{ user.username }}!</h2>
+    <p><strong>Email:</strong> {{ user.email }}</p>
+    <p><strong>Phone Number:</strong> {{ user.phone_number }}</p>
+
+    <h3>Your Booking History</h3>
+    {% if tickets %}
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>PNR</th>
+                <th>Train</th>
+                <th>Journey Date</th>
+                <th>Route</th>
+                <th>Coach Type</th>
+                <th>Seat</th>
+                <th>Fare</th>
+                <th>Status</th>
+                <th>Booked On</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ticket in tickets %}
+            <tr>
+                <td>{{ ticket.pnr }}</td>
+                <td>{{ ticket.train.name }} ({{ ticket.train.number }})</td>
+                <td>{{ ticket.journey_date }}</td>
+                <td>{{ ticket.source_station.code }} to {{ ticket.destination_station.code }}</td>
+                <td>{{ ticket.coach_type.name }}</td>
+                <td>{{ ticket.seat.seat_number }} ({{ ticket.coach.coach_number }})</td>
+                <td>₹{{ ticket.fare }}</td>
+                <td>{% if ticket.is_cancelled %}Cancelled{% else %}Confirmed{% endif %}</td>
+                <td>{{ ticket.booking_date|date:"Y-m-d H:i" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>You have no booking history yet.</p>
+    {% endif %}
+
+    <p><a href="{% url 'accounts:logout' %}">Logout</a></p>
+</div>
+{% endblock %}
+

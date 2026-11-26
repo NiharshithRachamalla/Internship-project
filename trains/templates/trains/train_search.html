@@ -1,0 +1,450 @@
+{# D:\indian_railway_project\trains\templates\trains\train_search.html #}
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Search Trains{% endblock %}
+
+{% block extra_head_css %}
+<style>
+    body {
+        background: linear-gradient(135deg, #e0f7fa, #b3e5fc); /* Light blue gradient background */
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        color: #333;
+    }
+    .navbar {
+        background-color: #007bff !important; /* Primary blue for navbar */
+        box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        border-bottom-left-radius: 15px;
+        border-bottom-right-radius: 15px;
+        padding: 1rem 0;
+    }
+    .navbar-brand, .nav-link {
+        color: #f8f9fa !important; /* White text for navbar */
+    }
+    .nav-link.active, .nav-link:hover {
+        background-color: rgba(255,255,255,0.2);
+        border-radius: 8px;
+    }
+
+    .container.search-container {
+        background-color: #ffffff;
+        border-radius: 20px;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        padding: 40px 50px;
+        margin-top: 30px;
+        flex-grow: 1;
+        max-width: 1100px; /* Wider container for search results */
+    }
+
+    h2 {
+        color: #0056b3; /* Darker blue for headings */
+        margin-bottom: 30px;
+        font-weight: 700;
+        text-align: center;
+        position: relative;
+        padding-bottom: 10px;
+    }
+    h2::after {
+        content: '';
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        bottom: 0;
+        width: 80px;
+        height: 3px;
+        background-color: #007bff;
+        border-radius: 2px;
+    }
+
+    /* Search Form Styling */
+    .search-form-card {
+        background: linear-gradient(145deg, #e3f2fd, #bbdefb); /* Light blue gradient */
+        border: 1px solid #90caf9;
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 30px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+    .form-label {
+        font-weight: bold;
+        color: #1d3557;
+        margin-bottom: 8px;
+    }
+    .form-control {
+        border-radius: 8px;
+        padding: 10px 15px;
+        border: 1px solid #ced4da;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .form-control:focus {
+        border-color: #80bdff;
+        box-shadow: 0 0 0 0.25rem rgba(0,123,255,.25);
+    }
+    .btn-search {
+        background: linear-gradient(45deg, #2a9d8f, #218838); /* Teal green gradient */
+        border: none;
+        color: #fff;
+        padding: 12px 25px;
+        border-radius: 10px;
+        font-weight: bold;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+    .btn-search:hover {
+        background: linear-gradient(45deg, #218838, #1e7e34);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+    }
+
+    /* Train Result Card Styling */
+    .train-card {
+        background-color: #ffffff;
+        border-radius: 15px;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15); /* Softer, deeper shadow */
+        margin-bottom: 30px;
+        padding: 25px;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        display: flex; /* Use flexbox for internal layout */
+        flex-direction: column;
+    }
+    .train-card:hover {
+        transform: translateY(-5px); /* Lift effect on hover */
+        box-shadow: 0 12px 30px rgba(0,0,0,0.2);
+    }
+
+    .train-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #e0f7fa; /* Light separator */
+    }
+    .train-header h4 {
+        color: #0056b3;
+        font-weight: 600;
+        margin-bottom: 0;
+        font-size: 1.5rem;
+    }
+    .train-header .train-number {
+        font-size: 1.1em;
+        color: #6c757d;
+        font-weight: normal;
+    }
+
+    .train-details-row {
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap; /* Allow wrapping on smaller screens */
+        margin-bottom: 15px;
+    }
+    .train-details-item {
+        flex: 1 1 48%; /* Each item takes roughly half width, allows shrinking */
+        padding: 5px 0;
+        color: #555;
+    }
+    .train-details-item strong {
+        color: #1d3557;
+    }
+
+    .day-of-run-container {
+        margin-top: 15px;
+        margin-bottom: 20px;
+        padding: 10px 15px;
+        background-color: #e0f2f7; /* Lighter background for emphasis */
+        border-radius: 10px;
+        text-align: center;
+        box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .day-of-run-container strong {
+        color: #0056b3;
+        font-size: 1.1em;
+    }
+    .day-of-run-container .badge {
+        font-size: 0.9em;
+        padding: 0.5em 0.8em;
+        margin: 0 3px;
+        border-radius: 5px;
+        font-weight: 600;
+    }
+    .day-of-run-container .badge.bg-success {
+        background-color: #28a745 !important;
+    }
+    .day-of-run-container .badge.bg-secondary {
+        background-color: #6c757d !important;
+    }
+
+    .coaches-section {
+        margin-top: 20px;
+        margin-bottom: 25px;
+        border-top: 1px dashed #e9ecef;
+        padding-top: 20px;
+    }
+    .coaches-section h5 {
+        color: #1d3557;
+        margin-bottom: 15px;
+        font-weight: 600;
+        font-size: 1.3rem;
+    }
+    .coach-type-info {
+        background-color: #f1faee; /* Very light green/blue */
+        border: 1px solid #a8dadc;
+        border-radius: 10px;
+        padding: 15px;
+        margin-bottom: 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.95rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .coach-type-info.no-seats {
+        background-color: #f8d7da; /* Light red for no seats */
+        border-color: #f5c6cb;
+        color: #721c24; /* Darker red text */
+    }
+    .coach-type-info strong {
+        color: #0056b3; /* Dark blue for coach type name */
+    }
+    .coach-fare, .coach-available {
+        font-weight: bold;
+        color: #28a745; /* Green for available/fare */
+    }
+    .coach-type-info.no-seats .coach-fare, .coach-type-info.no-seats .coach-available {
+        color: #721c24; /* Dark red for no seats */
+    }
+
+    .book-now-container {
+        text-align: center;
+        margin-top: 20px;
+        padding-top: 15px;
+        border-top: 2px solid #e0f7fa; /* Light separator */
+    }
+    .btn-book-now {
+        background: linear-gradient(45deg, #007bff, #0056b3); /* Primary blue gradient */
+        border: none;
+        color: #fff;
+        padding: 14px 30px;
+        border-radius: 10px;
+        font-size: 1.25em;
+        font-weight: bold;
+        transition: all 0.3s ease;
+        box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+    }
+    .btn-book-now:hover {
+        background: linear-gradient(45deg, #0056b3, #003d80);
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    }
+    .btn-book-now:disabled {
+        background: #cccccc;
+        cursor: not-allowed;
+        box-shadow: none;
+        transform: none;
+    }
+
+    /* Autocomplete styling for jQuery UI */
+    .ui-autocomplete {
+        max-height: 250px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        border: 1px solid #ccc;
+        background-color: #fff;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        border-radius: 8px;
+        z-index: 1000; /* Ensure it's above other elements */
+    }
+    .ui-menu-item {
+        padding: 8px 12px;
+        cursor: pointer;
+        font-size: 0.95em;
+        color: #333;
+    }
+    .ui-menu-item:hover, .ui-state-active {
+        background-color: #e9ecef;
+        color: #007bff;
+        border-radius: 5px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container search-container">
+    <h2 class="mb-4">Find Your Train</h2>
+
+    <div class="search-form-card mb-5">
+        <form method="get" class="row g-3 align-items-end" novalidate> {# Added novalidate to prevent default browser validation #}
+            <div class="col-md-4">
+                {{ form.source_station.label_tag }}
+                {{ form.source_station }}
+                {% if form.source_station.errors %}
+                    <div class="invalid-feedback d-block">
+                        {% for error in form.source_station.errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+            <div class="col-md-4">
+                {{ form.destination_station.label_tag }}
+                {{ form.destination_station }}
+                {% if form.destination_station.errors %}
+                    <div class="invalid-feedback d-block">
+                        {% for error in form.destination_station.errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+            <div class="col-md-3">
+                {{ form.journey_date.label_tag }}
+                {{ form.journey_date }}
+                {% if form.journey_date.errors %}
+                    <div class="invalid-feedback d-block">
+                        {% for error in form.journey_date.errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+            <div class="col-md-1 d-grid">
+                <button type="submit" class="btn btn-primary btn-search"><i class="fas fa-search"></i></button>
+            </div>
+            {% if form.non_field_errors %}
+                <div class="col-12">
+                    <ul class="errorlist">
+                        {% for error in form.non_field_errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+        </form>
+    </div>
+
+    {% if trains %}
+        <div class="row">
+            {% for train_data in trains %}
+                <div class="col-lg-6 mb-4">
+                    <div class="train-card h-100">
+                        <div class="train-header">
+                            <h4>{{ train_data.train.name }} <span class="train-number">({{ train_data.train.number }})</span></h4>
+                            <small class="text-muted">{{ train_data.duration }}</small>
+                        </div>
+                        <div class="train-details-row">
+                            <div class="train-details-item">
+                                <strong>Source:</strong> {{ train_data.source_station.name }} ({{ train_data.source_station.code }}) at {{ train_data.departure_time|time:"h:i A" }}
+                            </div>
+                            <div class="train-details-item">
+                                <strong>Destination:</strong> {{ train_data.destination_station.name }} ({{ train_data.destination_station.code }}) at {{ train_data.arrival_time|time:"h:i A" }} ({{ train_data.arrival_day }})
+                            </div>
+                            <div class="train-details-item">
+                                <strong>Distance:</strong> {{ train_data.distance }} km
+                            </div>
+                        </div>
+
+                        <div class="day-of-run-container">
+                            <strong>Days of Run:</strong> 
+                            {% for day_name, is_running in train_data.train.get_running_days.items %}
+                                <span class="badge {% if is_running %}bg-success{% else %}bg-secondary{% endif %}">{{ day_name }}</span>
+                            {% endfor %}
+                        </div>
+
+                        <div class="coaches-section flex-grow-1">
+                            <h5>Coaches Available:</h5>
+                            {% for coach_info in train_data.coaches %}
+                                <div class="coach-type-info {% if coach_info.available_seats == 0 %}no-seats{% endif %}">
+                                    <div>
+                                        <strong>{{ coach_info.name }} ({{ coach_info.code }})</strong>
+                                    </div>
+                                    <div>
+                                        <span class="coach-available">Available: {{ coach_info.available_seats }}</span> | 
+                                        <span class="coach-fare">Fare: ₹{{ coach_info.fare }}</span>
+                                    </div>
+                                </div>
+                            {% empty %}
+                                <p class="text-muted">No coach information available for this train.</p>
+                            {% endfor %}
+                        </div>
+
+                        <div class="book-now-container mt-auto"> {# mt-auto pushes button to bottom if card content varies #}
+                            {% if train_data.coaches|length > 0 %}
+                                <a href="{% url 'trains:book_ticket' train_id=train_data.train.id journey_date=train_data.journey_date|date:'Y-m-d' source_id=train_data.source_station.id destination_id=train_data.destination_station.id %}" 
+                                   class="btn btn-primary btn-book-now">
+                                    <i class="fas fa-ticket-alt me-2"></i> Book Now
+                                </a>
+                            {% else %}
+                                <button type="button" class="btn btn-secondary btn-book-now" disabled>No Seats Available</button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% elif request.GET %}
+        <p class="text-info text-center mt-5">No direct trains found for your search criteria. Please try different stations or dates.</p>
+    {% else %}
+        <p class="text-muted text-center mt-5">Use the form above to search for trains.</p>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Autocomplete for Source Station
+        $('#id_source_station').autocomplete({
+            source: function(request, response) {
+                $.ajax({
+                    url: "{% url 'trains:station_suggestions' %}",
+                    dataType: "json",
+                    data: {
+                        term: request.term
+                    },
+                    success: function(data) {
+                        response(data);
+                    }
+                });
+            },
+            minLength: 2, // Minimum characters before triggering autocomplete
+            select: function(event, ui) {
+                // When an item is selected, set the input field's value to the full label
+                $(this).val(ui.item.label);
+                return false; // Prevent default behavior of populating with ui.item.value
+            }
+        });
+
+        // Autocomplete for Destination Station
+        $('#id_destination_station').autocomplete({
+            source: function(request, response) {
+                $.ajax({
+                    url: "{% url 'trains:station_suggestions' %}",
+                    dataType: "json",
+                    data: {
+                        term: request.term
+                    },
+                    success: function(data) {
+                        response(data);
+                    }
+                });
+            },
+            minLength: 2,
+            select: function(event, ui) {
+                // When an item is selected, set the input field's value to the full label
+                $(this).val(ui.item.label);
+                return false; // Prevent default behavior of populating with ui.item.value
+            }
+        });
+
+        // Set min date for journey_date to today
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('id_journey_date').setAttribute('min', today);
+
+        // Client-side validation for Bootstrap 5 forms
+        // The novalidate attribute on the form tag disables HTML5 validation,
+        // allowing Django's backend validation (which we fixed) to take precedence.
+    });
+</script>
+{% endblock %}
